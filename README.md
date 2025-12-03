@@ -1,45 +1,50 @@
-# 🚀 Jenkins CI/CD Pipeline – SonarQube · Docker · GitHub Webhooks on AWS 🎉
+# 🚀 Jenkins CI/CD Pipeline – SonarQube Quality Gate · Docker · AWS
 
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen?style=for-the-badge&logo=jenkins&logoColor=white)](https://www.youtube.com/watch?v=361bfIvXMBI)  
-[![Code Quality](https://img.shields.io/badge/sonarqube-quality-brightgreen?style=for-the-badge&logo=sonarqube&logoColor=white)]()  
-[![Docker](https://img.shields.io/badge/docker-deployed-blue?style=for-the-badge&logo=docker&logoColor=white)]()  
-[![AWS](https://img.shields.io/badge/aws-cloud-orange?style=for-the-badge&logo=amazon-aws&logoColor=white)]()
-
----
-
-## 🎯 What this project does  
-- Push code to GitHub → it **automatically triggers** a build  
-- Runs **SonarQube** to check code quality  
-- Builds a **Docker** container and deploys it on AWS  
-- Website/app is live at `http://<YOUR‑EC2‑IP>:8085`
+[![Build Status](https://img.shields.io/badge/build-passing-brightgreen?style=for-the-badge&logo=jenkins&logoColor=white)](https://www.youtube.com/watch?v=361bfIvXMBI)  
+[![Quality Gate](https://img.shields.io/badge/quality_gate-enabled-success?style=for-the-badge&logo=sonarqube&logoColor=white)]()  
+[![Docker](https://img.shields.io/badge/container-deployed-blue?style=for-the-badge&logo=docker&logoColor=white)]()  
+[![AWS](https://img.shields.io/badge/infrastructure-ec2-orange?style=for-the-badge&logo=amazon-aws&logoColor=white)]()
 
 ---
 
-## 🧱 What’s in the repo  
-- `index.html` → sample website  
-- `Dockerfile` → builds the site into a Docker image  
-- `README.md` → this file  
+## 🎯 Project Overview
+This repository demonstrates a robust **Commit-to-Deploy** pipeline designed to enforce code quality standards automatically. It integrates **Static Application Security Testing (SAST)** directly into the build process, ensuring that no vulnerable or "dirty" code is ever deployed to production containers.
+
+### ⚙️ The Workflow
+1.  **Event-Driven Trigger:** Code pushed to GitHub automatically triggers Jenkins via Webhooks.
+2.  **Quality Governance:** The pipeline submits code to a **SonarQube Server** for deep analysis.
+    * 🛑 **The Quality Gate:** The build utilizes a synchronous `waitForQualityGate()` step. It pauses execution until SonarQube returns a passing status via webhook.
+    * **Fail-Fast Logic:** If the code fails the gate (e.g., Bugs > 0), the pipeline **aborts immediately**, preventing the creation of a bad Docker image.
+3.  **Immutable Deployment:** Upon passing the gate, Jenkins builds a **Docker** container and deploys it to the AWS environment.
 
 ---
 
-## 🔧 Quick Start  
-1. Clone this repo.  
-2. Set up a Jenkins server on AWS and connect GitHub webhook.  
-3. Install SonarQube and link it to Jenkins.  
-4. Set up a Docker host on AWS: allow port 8085.  
-5. Push a change → check `http://<HOST_IP>:8085` → see your update live.
+## 🧱 Repository Contents
+* `Dockerfile` → Multi-stage build definition for the web application.
+* `index.html` → Source code for the sample web application.
+* `README.md` → Project documentation.
 
 ---
 
-## 🎓 Why this belongs on your resume  
-- Shows you know CI/CD end‑to‑end  
-- Shows you can use Docker + AWS in real‑world scenario  
-- Shows you know code quality tools like SonarQube  
+## 🔧 Implementation details
+To replicate this architecture, the following infrastructure components are required:
+
+1.  **CI Orchestrator:** Jenkins Server (hosted on AWS EC2).
+2.  **Quality Server:** SonarQube instance with a configured **Webhook** (`/sonarqube-webhook/`) to communicate gate results back to the CI pipeline.
+3.  **Deployment Target:** Docker host (AWS EC2) exposing port `8080`.
+
+*The pipeline is designed to be "hands-off"—once code is committed, the system handles validation and deployment autonomously.*
 
 ---
 
-## 🔮 What you could do next  
-- Add tests & automate them  
-- Deploy to Kubernetes instead of single EC2  
-- Set up full monitoring & rollback pipeline  
+## 💡 Technical Highlights
+* **Automated Quality Control:** Demonstrates the use of Quality Gates to stop technical debt from leaking into production.
+* **Containerization:** Implementation of Docker for consistent runtime environments.
+* **Hybrid Cloud Ops:** Orchestrating workflows across GitHub, Jenkins, and AWS infrastructure.
 
+---
+
+## 🔮 Future Roadmap
+* Migration from Freestyle Project to **Declarative Pipeline as Code (Jenkinsfile)**.
+* Implementation of Kubernetes (EKS) for container orchestration and scaling.
+* Integration of Prometheus/Grafana for pipeline monitoring.
