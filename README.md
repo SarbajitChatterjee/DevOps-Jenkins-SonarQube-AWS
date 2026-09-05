@@ -17,6 +17,16 @@ This repository demonstrates a robust **Commit-to-Deploy** pipeline designed to 
     * **Fail-Fast Logic:** If the code fails the gate (e.g., Bugs > 0), the pipeline **aborts immediately**, preventing the creation of a bad Docker image.
 3.  **Immutable Deployment:** Upon passing the gate, Jenkins builds a **Docker** container and deploys it to the AWS environment.
 
+flowchart LR
+  Dev[Developer Push] --> GH[GitHub]
+  GH --> J[Jenkins Pipeline]
+  J --> B[Build & Test]
+  B --> S[SonarQube Scan]
+  S --> Q{Quality Gate}
+  Q -- pass --> D[Docker Image]
+  D --> A[AWS Deploy]
+  Q -- fail --> F[Fail Pipeline]
+
 ---
 
 ## 🧱 Repository Contents
